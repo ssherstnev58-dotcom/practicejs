@@ -25,27 +25,26 @@ const validateFields = (fields) => {
 
 const getFilterQuery = () => {
   const formData = new FormData(filterForm);
-  const searchParams = new URLSearchParams();
-
-  [...formData.entries()].forEach(([key, value]) => {
+  const searchParams = Array.from(formData.entries()).reduce((accumulator, [key, value]) => {
     const trimmedValue = value.trim();
     if (trimmedValue) {
-      searchParams.append(key, trimmedValue);
+      accumulator.append(key, trimmedValue);
     }
-  });
+    return accumulator;
+  }, new URLSearchParams());
 
   const queryString = searchParams.toString();
   return queryString ? `?${queryString}` : '';
 };
 
-const createFilmRow = (film) => {
+const createFilmRow = ({ id, title, genre, releaseYear, isWatched }) => {
   const row = document.createElement('tr');
-  row.dataset.filmId = film.id;
+  row.dataset.filmId = id;
   row.innerHTML = `
-    <td>${film.title}</td>
-    <td>${film.genre}</td>
-    <td>${film.releaseYear}</td>
-    <td>${film.isWatched ? 'Да' : 'Нет'}</td>
+    <td>${title}</td>
+    <td>${genre}</td>
+    <td>${releaseYear}</td>
+    <td>${isWatched ? 'Да' : 'Нет'}</td>
     <td>
       <button type="button" class="delete-button">Удалить</button>
     </td>
@@ -111,7 +110,7 @@ form.addEventListener('submit', async (event) => {
   const title = formData.get('title').trim();
   const genre = formData.get('genre').trim();
   const releaseYear = formData.get('releaseYear').trim();
-  const isWatched = Boolean(formData.get('isWatched'));
+  const isWatched = !!formData.get('isWatched');
 
   if (!validateFields([title, genre, releaseYear])) {
     errorMessage.classList.remove('hidden');
