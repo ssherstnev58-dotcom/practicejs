@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Список доставок</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <div class="delivery-list"></div>
+
+    <div class="total-section">
+      <button type="button" class="total-button">Общее расстояние</button>
+      <p class="total-distance hidden"></p>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden">
+    <div class="modal-card">
+      <button type="button" class="modal-close">&times;</button>
+      <h2 class="modal-title">Изменить</h2>
+
+      <form class="edit-form" novalidate>
+        <div class="form-field">
+          <input type="text" name="customerName" class="form-input" placeholder="Имя" required>
+          <p class="field-error hidden" data-error="customerName"></p>
+        </div>
+
+        <div class="form-field">
+          <input type="text" name="address" class="form-input" placeholder="Адрес" required>
+          <p class="field-error hidden" data-error="address"></p>
+        </div>
+
+        <div class="form-field">
+          <input type="number" name="distance" class="form-input" placeholder="Расстояние" min="0" step="any" required>
+          <p class="field-error hidden" data-error="distance"></p>
+        </div>
+
+        <div class="form-field">
+          <select name="status" class="form-input form-select">
+            <option value="delivery">Доставляется</option>
+            <option value="delivered">Доставлен</option>
+            <option value="canceled">Отменён</option>
+          </select>
+        </div>
+
+        <button type="submit" class="save-button">Сохранить</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
