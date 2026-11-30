@@ -1,0 +1,60 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  padding: 40px;
+  background-color: #ffffff;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.gallery-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.image-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.gallery-image {
+  width: 240px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.progress-wrapper {
+  max-width: 500px;
+}
+
+.progress-bar {
+  width: 100%;
+  max-width: 500px;
+  height: 20px;
+  background-color: #5b5bd6;
+  border-radius: 5px;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.progress-timer {
+  margin-top: 8px;
+  font-size: 16px;
+  color: #111111;
+}
+
+.hidden {
+  display: none;
+}

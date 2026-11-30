@@ -1,0 +1,31 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  padding: 40px;
+  background-color: #ffffff;
+}
+
+.progress-wrapper {
+  max-width: 500px;
+}
+
+.progress-bar {
+  width: 100%;
+  max-width: 500px;
+  height: 20px;
+  background-color: #5b5bd6;
+  border-radius: 5px;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.progress-timer {
+  margin-top: 8px;
+  font-size: 16px;
+  color: #111111;
+}
