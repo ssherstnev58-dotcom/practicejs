@@ -24,6 +24,15 @@ body {
   transform: scaleX(0);
 }
 
+@keyframes fillProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .progress-timer {
   margin-top: 8px;
   font-size: 16px;

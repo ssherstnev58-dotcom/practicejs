@@ -18,15 +18,7 @@ const progress = (time, progressBar, timerElement) => {
   let elapsedSeconds = 0;
 
   timerElement.textContent = `${elapsedSeconds} с`;
-  progressBar.style.transition = 'none';
-  progressBar.style.transform = 'scaleX(0)';
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      progressBar.style.transition = `transform ${duration}s linear`;
-      progressBar.style.transform = 'scaleX(1)';
-    });
-  });
+  progressBar.style.animation = `fillProgress ${duration}s linear forwards`;
 
   const intervalId = setInterval(() => {
     elapsedSeconds += 1;
