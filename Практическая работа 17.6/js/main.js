@@ -1,6 +1,8 @@
 import { hideLoader, showLoader } from './components/loader.js';
+import { getItems } from './storage.js';
 
 const app = document.querySelector('.app');
+const items = getItems();
 
 const routes = {
   warehouse: './pages/warehousePage.js',
@@ -18,7 +20,7 @@ const navigate = async (pageName) => {
 
   try {
     const pageModule = await import(modulePath);
-    const pageElement = pageModule.renderPage(navigate);
+    const pageElement = pageModule.renderPage(items, navigate);
     app.appendChild(pageElement);
   } finally {
     hideLoader();

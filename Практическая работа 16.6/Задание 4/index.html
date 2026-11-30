@@ -7,7 +7,35 @@
   <link rel="stylesheet" type="text/css" href="styles.css">
 </head>
 <body>
-  <div class="app"></div>
+  <div class="app">
+    <header class="topbar hidden">
+      <span class="topbar-logo">Фильмотека</span>
+      <div class="topbar-user user">
+        <div class="user-name"></div>
+        <div class="user-email"></div>
+      </div>
+    </header>
+
+    <form class="authForm hidden">
+      <label class="authForm-label">
+        Ваше имя
+        <input type="text" name="name" required placeholder="Василий" />
+      </label>
+      <label class="authForm-label">
+        Эл. почта
+        <input type="text" name="email" required placeholder="example@mail.com" />
+      </label>
+      <button class="authForm-submit" type="submit">Войти</button>
+    </form>
+
+    <div class="films hidden"></div>
+
+    <div class="error hidden">
+      <div class="error-title">Упс... Возникла ошибка</div>
+      <div class="error-message"></div>
+    </div>
+  </div>
+
   <div class="network-status hidden"></div>
   <script src="script.js"></script>
 </body>

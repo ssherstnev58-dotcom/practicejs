@@ -1,12 +1,13 @@
+const topbar = document.querySelector('.topbar');
+const userName = document.querySelector('.user-name');
+const userEmail = document.querySelector('.user-email');
+const authForm = document.querySelector('.authForm');
+const filmsContainer = document.querySelector('.films');
+const globalError = document.querySelector('.error');
+const globalErrorMessage = document.querySelector('.error-message');
 const networkStatus = document.querySelector('.network-status');
 
 let currentUser;
-
-const sanitize = (html) => {
-  const element = document.createElement('div');
-  element.innerHTML = html;
-  return element.textContent;
-};
 
 const setUser = (userData) => {
   currentUser = userData;
@@ -19,11 +20,13 @@ const handleErrorResponse = (data) => {
     ({ location, param }) => location === 'headers' && param === 'email'
   );
 
-  if (isNeedAuth) {
-    const error = new Error('Некорректный email');
-    error.name = 'AuthError';
-    throw error;
+  if (!isNeedAuth) {
+    return;
   }
+
+  const error = new Error('Некорректный email');
+  error.name = 'AuthError';
+  throw error;
 };
 
 const handleError = (error) => {
@@ -55,28 +58,19 @@ const getFilms = async () => {
   }
 };
 
-const renderTopBar = ({ name, email }) => {
-  const element = document.createElement('div');
-  element.classList.add('topbar');
-
-  element.innerHTML = `
-    <span class="topbar-logo">Фильмотека</span>
-    <div class="topbar-user user">
-      <div class="user-name">${sanitize(name)}</div>
-      <div class="user-email">${sanitize(email)}</div>
-    </div>
-  `;
-
-  return element;
+const showTopBar = ({ name, email }) => {
+  userName.textContent = name;
+  userEmail.textContent = email;
+  topbar.classList.remove('hidden');
 };
 
-const renderFilms = (films) => {
-  const element = document.createElement('div');
-  element.classList.add('films');
+const showFilms = (films) => {
+  filmsContainer.innerHTML = '';
+  filmsContainer.classList.remove('hidden');
 
   if (films.length === 0) {
-    element.textContent = 'Список фильмов пока пуст';
-    return element;
+    filmsContainer.textContent = 'Список фильмов пока пуст';
+    return;
   }
 
   films.forEach(({ title, releaseYear, isWatched }) => {
@@ -85,89 +79,61 @@ const renderFilms = (films) => {
     filmCard.dataset.watched = isWatched;
     filmCard.textContent = `${title} (${releaseYear})`;
 
-    element.append(filmCard);
+    filmsContainer.append(filmCard);
   });
-
-  return element;
 };
 
-const renderGlobalError = (message) => {
-  const element = document.createElement('div');
-
-  element.innerHTML = `
-    <div class="error">
-      <div class="error-title">Упс... Возникла ошибка</div>
-      <div class="error-message">${sanitize(message)}</div>
-    </div>
-  `;
-
-  return element;
+const showGlobalError = (message) => {
+  globalErrorMessage.textContent = message;
+  globalError.classList.remove('hidden');
 };
 
-const renderAuthForm = ({ onSubmit }) => {
-  const form = document.createElement('form');
-  form.classList.add('authForm');
-
-  form.innerHTML = `
-    <label class="authForm-label">
-      Ваше имя
-      <input type="text" name="name" required placeholder="Василий" />
-    </label>
-    <label class="authForm-label">
-      Эл. почта
-      <input type="text" name="email" required placeholder="example@mail.com" />
-    </label>
-    <button class="authForm-submit" type="submit">Войти</button>
-  `;
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    const formData = new FormData(form);
-    const formValues = Object.fromEntries(formData);
-
-    onSubmit(formValues);
-  });
-
-  return form;
+const hideAllSections = () => {
+  topbar.classList.add('hidden');
+  authForm.classList.add('hidden');
+  filmsContainer.classList.add('hidden');
+  globalError.classList.add('hidden');
 };
 
-const initAuth = () => {
-  const app = document.querySelector('.app');
-  app.innerHTML = '';
-
-  app.append(renderAuthForm({
-    onSubmit: (user) => {
-      setUser(user);
-      initApp();
-    }
-  }));
+const showAuth = () => {
+  hideAllSections();
+  authForm.classList.remove('hidden');
 };
 
 const initApp = async () => {
-  const app = document.querySelector('.app');
-  app.innerHTML = '';
+  hideAllSections();
 
   try {
     const user = getUser();
     if (!user) {
-      initAuth();
+      showAuth();
       return;
     }
+
     const films = await getFilms();
-    app.append(renderTopBar(user));
-    app.append(renderFilms(films));
+    showTopBar(user);
+    showFilms(films);
   } catch (error) {
     console.error(error);
 
     if (error.name === 'AuthError') {
-      initAuth();
+      showAuth();
       return;
     }
 
-    app.append(renderGlobalError(error.message));
+    showGlobalError(error.message);
   }
 };
+
+authForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const formData = new FormData(authForm);
+  const formValues = Object.fromEntries(formData);
+
+  setUser(formValues);
+  initApp();
+});
 
 const hideNetworkStatus = () => {
   networkStatus.classList.add('hidden');

@@ -128,11 +128,16 @@ body {
   padding: 14px 20px;
 }
 
-.error-message {
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-error {
   color: #b00014;
-  font-size: 14px;
-  font-weight: bold;
-  text-align: center;
+  font-size: 12px;
+  padding-left: 16px;
 }
 
 .loader {

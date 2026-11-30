@@ -7,20 +7,23 @@
 </head>
 <body>
   <div class="container">
-    <form class="film-form">
+    <form class="film-form" novalidate>
       <div class="form-group">
         <label class="form-label">Название:</label>
         <input type="text" name="title" class="form-input" required>
+        <p class="field-error hidden" data-error="title"></p>
       </div>
 
       <div class="form-group">
         <label class="form-label">Жанр:</label>
         <input type="text" name="genre" class="form-input" required>
+        <p class="field-error hidden" data-error="genre"></p>
       </div>
 
       <div class="form-group">
         <label class="form-label">Год:</label>
         <input type="number" name="releaseYear" class="form-input" required>
+        <p class="field-error hidden" data-error="releaseYear"></p>
       </div>
 
       <div class="checkbox-group">
@@ -31,7 +34,6 @@
       </div>
 
       <button type="submit" class="submit-button">Submit</button>
-      <p class="error-message hidden">Пожалуйста, заполните все поля корректно.</p>
     </form>
 
     <div class="controls-bar">

@@ -1,4 +1,4 @@
-import { getItems, removeItem, saveItems } from '../storage.js';
+import { removeItem, saveItems } from '../storage.js';
 
 const createItemRow = ({ id, title, shelf, weight, storageTime }) => {
   const row = document.createElement('tr');
@@ -22,7 +22,7 @@ const renderRows = (tableBody, items) => {
   });
 };
 
-export const createWarehouseTable = () => {
+export const createWarehouseTable = (items) => {
   const table = document.createElement('table');
   table.classList.add('warehouse-table');
   table.innerHTML = `
@@ -41,7 +41,7 @@ export const createWarehouseTable = () => {
   const tableHead = table.querySelector('thead');
   const tableBody = table.querySelector('.warehouse-tbody');
 
-  renderRows(tableBody, getItems());
+  renderRows(tableBody, items);
 
   tableHead.addEventListener('click', (event) => {
     const sortField = event.target.dataset.sort;
@@ -49,7 +49,6 @@ export const createWarehouseTable = () => {
       return;
     }
 
-    const items = getItems();
     items.sort((firstItem, secondItem) => {
       const firstValue = firstItem[sortField];
       const secondValue = secondItem[sortField];
@@ -75,7 +74,7 @@ export const createWarehouseTable = () => {
       return;
     }
 
-    removeItem(+row.dataset.itemId);
+    removeItem(items, row.dataset.itemId);
     row.remove();
   });
 

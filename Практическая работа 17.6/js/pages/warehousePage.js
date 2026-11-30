@@ -1,6 +1,6 @@
 import { createWarehouseTable } from '../components/table.js';
 
-export const renderPage = (navigate) => {
+export const renderPage = (items, navigate) => {
   const container = document.createElement('div');
   container.classList.add('warehouse-page');
 
@@ -16,7 +16,7 @@ export const renderPage = (navigate) => {
     navigate('add');
   });
 
-  container.appendChild(createWarehouseTable());
+  container.appendChild(createWarehouseTable(items));
 
   return container;
 };

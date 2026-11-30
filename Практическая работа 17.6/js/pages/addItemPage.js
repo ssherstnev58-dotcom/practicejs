@@ -1,37 +1,83 @@
 import { addItem } from '../storage.js';
 
-const validateForm = (formElement, formData) => Array.from(formData.entries()).every(([key, value]) => {
-  const trimmedValue = value.trim();
-  if (!trimmedValue) {
-    return false;
+const dict = {
+  required: (value) => value.trim().length > 0,
+  positiveNumber: (value) => +value > 0
+};
+
+const validators = [
+  {
+    field: 'title',
+    checkers: ['required'],
+    error: 'Введите название!'
+  },
+  {
+    field: 'shelf',
+    checkers: ['required'],
+    error: 'Введите полку!'
+  },
+  {
+    field: 'weight',
+    checkers: ['required', 'positiveNumber'],
+    error: 'Введите корректный вес!'
+  },
+  {
+    field: 'storageTime',
+    checkers: ['required'],
+    error: 'Укажите время хранения!'
   }
+];
 
-  const input = formElement.querySelector(`[name="${key}"]`);
-  if (input.type === 'number' && +trimmedValue <= 0) {
-    return false;
-  }
+const validateForm = (formElement, formData) => {
+  let isValid = true;
 
-  return true;
-});
+  validators.forEach(({ field, checkers, error }) => {
+    const value = formData.get(field) || '';
+    const errorElement = formElement.querySelector(`[data-error="${field}"]`);
+    const isFieldValid = checkers.every((checkerName) => dict[checkerName](value));
 
-export const renderPage = (navigate) => {
+    if (isFieldValid) {
+      errorElement.textContent = '';
+      errorElement.classList.add('hidden');
+      return;
+    }
+
+    errorElement.textContent = error;
+    errorElement.classList.remove('hidden');
+    isValid = false;
+  });
+
+  return isValid;
+};
+
+export const renderPage = (items, navigate) => {
   const container = document.createElement('div');
   container.classList.add('add-page');
 
   container.innerHTML = `
     <h1 class="page-title page-title-center">Добавить запись</h1>
-    <form class="add-form">
-      <input type="text" name="title" class="form-input" placeholder="Название" required>
-      <input type="text" name="shelf" class="form-input" placeholder="Полка" required>
-      <input type="number" name="weight" class="form-input" placeholder="Вес" min="0" step="any" required>
-      <input type="date" name="storageTime" class="form-input" required>
-      <p class="error-message hidden">Пожалуйста, заполните все поля корректно.</p>
+    <form class="add-form" novalidate>
+      <div class="form-field">
+        <input type="text" name="title" class="form-input" placeholder="Название" required>
+        <p class="field-error hidden" data-error="title"></p>
+      </div>
+      <div class="form-field">
+        <input type="text" name="shelf" class="form-input" placeholder="Полка" required>
+        <p class="field-error hidden" data-error="shelf"></p>
+      </div>
+      <div class="form-field">
+        <input type="number" name="weight" class="form-input" placeholder="Вес" min="0" step="any" required>
+        <p class="field-error hidden" data-error="weight"></p>
+      </div>
+      <div class="form-field">
+        <input type="date" name="storageTime" class="form-input" required>
+        <p class="field-error hidden" data-error="storageTime"></p>
+      </div>
       <button type="submit" class="primary-button submit-button">Добавить запись</button>
     </form>
   `;
 
   const form = container.querySelector('.add-form');
-  const errorMessage = container.querySelector('.error-message');
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -39,18 +85,15 @@ export const renderPage = (navigate) => {
     const formData = new FormData(form);
 
     if (!validateForm(form, formData)) {
-      errorMessage.classList.remove('hidden');
       return;
     }
-
-    errorMessage.classList.add('hidden');
 
     const newItem = Array.from(formData.entries()).reduce((accumulator, [key, value]) => {
       accumulator[key] = value.trim();
       return accumulator;
-    }, { id: Date.now() });
+    }, { id: crypto.randomUUID() });
 
-    addItem(newItem);
+    addItem(items, newItem);
     navigate('warehouse');
   });
 

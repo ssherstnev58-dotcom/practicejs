@@ -2,25 +2,53 @@ const API_URL = 'https://sb-film.skillbox.cc/films';
 const USER_EMAIL = 'ssherstnev58@gmail.com';
 
 const form = document.querySelector('.film-form');
-const errorMessage = document.querySelector('.error-message');
 const filterForm = document.querySelector('.filter-form');
 const deleteAllButton = document.querySelector('.delete-all-button');
 const tableBody = document.querySelector('.film-tbody');
 
-const validateFields = (fields) => {
-  for (let i = 0; i < fields.length; i++) {
-    const field = fields[i];
+const dict = {
+  required: (value) => value.trim().length > 0,
+  year: (value) => +value > 0 && +value % 1 === 0
+};
 
-    if (!field) {
-      return false;
-    }
-
-    if (!isNaN(field) && +field <= 0) {
-      return false;
-    }
+const validators = [
+  {
+    field: 'title',
+    checkers: ['required'],
+    error: 'Введите название фильма!'
+  },
+  {
+    field: 'genre',
+    checkers: ['required'],
+    error: 'Введите жанр фильма!'
+  },
+  {
+    field: 'releaseYear',
+    checkers: ['required', 'year'],
+    error: 'Введите правильный год выпуска!'
   }
+];
 
-  return true;
+const validateForm = (formData) => {
+  let isValid = true;
+
+  validators.forEach(({ field, checkers, error }) => {
+    const value = formData.get(field) || '';
+    const errorElement = form.querySelector(`[data-error="${field}"]`);
+    const isFieldValid = checkers.every((checkerName) => dict[checkerName](value));
+
+    if (isFieldValid) {
+      errorElement.textContent = '';
+      errorElement.classList.add('hidden');
+      return;
+    }
+
+    errorElement.textContent = error;
+    errorElement.classList.remove('hidden');
+    isValid = false;
+  });
+
+  return isValid;
 };
 
 const getFilterQuery = () => {
@@ -107,23 +135,16 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   const formData = new FormData(form);
-  const title = formData.get('title').trim();
-  const genre = formData.get('genre').trim();
-  const releaseYear = formData.get('releaseYear').trim();
-  const isWatched = !!formData.get('isWatched');
 
-  if (!validateFields([title, genre, releaseYear])) {
-    errorMessage.classList.remove('hidden');
+  if (!validateForm(formData)) {
     return;
   }
 
-  errorMessage.classList.add('hidden');
-
   await addFilm({
-    title,
-    genre,
-    releaseYear,
-    isWatched
+    title: formData.get('title').trim(),
+    genre: formData.get('genre').trim(),
+    releaseYear: formData.get('releaseYear').trim(),
+    isWatched: !!formData.get('isWatched')
   });
 });
 

@@ -6,13 +6,17 @@ export const saveItems = (items) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 };
 
-export const addItem = (item) => {
-  const items = getItems();
+export const addItem = (items, item) => {
   items.push(item);
   saveItems(items);
 };
 
-export const removeItem = (itemId) => {
-  const items = getItems().filter((item) => item.id !== itemId);
+export const removeItem = (items, itemId) => {
+  const itemIndex = items.findIndex((item) => item.id === itemId);
+  if (itemIndex === -1) {
+    return;
+  }
+
+  items.splice(itemIndex, 1);
   saveItems(items);
 };
