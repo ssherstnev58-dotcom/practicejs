@@ -71,19 +71,12 @@ const openEditModal = (delivery) => {
   currentDelivery = delivery;
   clearErrors();
 
-  const deliveryData = {
-    customerName: delivery.customerName,
-    address: delivery.address,
-    distance: delivery.distance,
-    status: delivery.status
-  };
-
-  Object.entries(deliveryData).forEach(([key, value]) => {
+  new FormData(editForm).forEach((value, key) => {
     const input = editForm.querySelector(`[name="${key}"]`);
     if (!input) {
       return;
     }
-    input.value = value;
+    input.value = delivery[key];
   });
 
   modalOverlay.classList.remove('hidden');
@@ -112,10 +105,9 @@ editForm.addEventListener('submit', (event) => {
     return;
   }
 
-  currentDelivery.customerName = formData.get('customerName').trim();
-  currentDelivery.address = formData.get('address').trim();
-  currentDelivery.distance = +formData.get('distance').trim();
-  currentDelivery.status = formData.get('status');
+  formData.forEach((value, key) => {
+    currentDelivery[key] = value.trim();
+  });
 
   closeEditModal();
 });
